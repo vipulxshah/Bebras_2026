@@ -11,17 +11,24 @@
   \ifthenelse{\boolean{age9to10}}{\newcommand{\BrochureAgegroup}{Grade 9/10}}{
   \ifthenelse{\boolean{age11to13}}{\newcommand{\BrochureAgegroup}{Grade 11/12}}{}}}}}}
   }
-\ifthenelse{\boolean{solutions}}{\newcommand{\BrochureTitle}{Bebras India Computational Thinking Challenge \BrochureYear}}{\newcommand{\BrochureTitle}{Bebras India Tasks \BrochureYear}}
+
+%\ifthenelse{\boolean{solutions}}{\newcommand{\BrochureTitle}{Bebras India Computational Thinking Challenge \BrochureYear}}{\newcommand{\BrochureTitle}{Bebras India Tasks \BrochureYear}}
+
+\newcommand{\BrochureTitle}{Bebras India Computational Thinking Challenge \BrochureYear}
 
 \hypersetup{pdftitle={\BrochureTitle -- \BrochureAgegroup}, pdfauthor={Bebras India}}
 
 
-%\includepdf{graphics/Bebras India 2026 cover-2.pdf}
+\includepdf{graphics/Bebras India 2026 cover-2.pdf}
 
 %\Huge\bfseries \BrochureTitle
 
 \newpage
+\thispagestyle{empty}
+\mbox{}
 
+\newpage
+\thispagestyle{empty}
 
 \begin{center}
 
@@ -69,3 +76,4 @@
 
 
 \newpage
+

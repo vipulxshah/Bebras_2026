@@ -15,10 +15,9 @@ categories:
 contributors:
   - Jiří Vaníček, vanicek@jcu.cz, Czech Republic (author)
   - Belén Palop, b.palop@ucm.es, Spain (contributor)
-  - Valentina Dagiene, valentina.dagiene@mif.vu.lt, Lithuania (contributor)
+  - Valentina Dagienė, valentina.dagiene@mif.vu.lt, Lithuania (contributor)
   - Veronika Rest, veronika.rest@tu-dortmund.de, Germany (contributor)
   - Susanne Thut, susanne.thut@informatik-biber.ch, Switzerland (graphics)
-
 support_files:
   - graphics/*.svg by Susanne Thut
 equivalent_tasks: --
@@ -39,16 +38,21 @@ At the beginning of the day, the player was turned off. At the end of the day, t
 
 101100101110010
 
+
 ## Question/Challenge - for the brochures
 
 How many times has the player been turned on during the day?
+
 
 ## Question/Challenge - for the online challenge
 
 How many times has the player been turned on during the day?
 
+
 ## Interactivity instruction - for the online challenge
+
 --
+
 
 ## Answer Options/Interactivity Description
 
@@ -64,19 +68,30 @@ The correct answer is (B).
 
 
 ## This is Informatics
+
 --
+
 
 ## This is Computational Thinking
+
 --
+
 
 ## Informatics Keywords and Websites
+
 --
+
 
 ## Computational Thinking Keywords and Websites
+
 --
+
 
 ## Wording and Phrases
+
 --
 
+
 ## Comments
+
 --

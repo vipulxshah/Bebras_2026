@@ -39,8 +39,8 @@
   \begingroup
     \let\cleardoublepage\clearpage
 
-  \input{main/credits-eng.tex}
   \input{main/preface-eng.tex}
+  \input{main/credits-eng.tex}
 
    % protrusion should be disabled for toc
     \microtypesetup{protrusion=false}
@@ -107,10 +107,18 @@
   \begingroup
     \let\cleardoublepage\clearpage
   
-    \input{main/authors}
+    %\begin{otherlanguage}{english}
+    %\input{main/authors}
+    % authors
+      \newchapter{\BrochureAuthors}\label{authors}
+      \begin{multicols}{2}
+        \printauthors
+      \end{multicols}
+    %\end{otherlanguage}
   
     % back matter
     \input{main/partners-eng.tex}
     %\input{main/sponsors\BrochureLanguagePostfix.tex}
   \endgroup
+  \input{main/back-cover.tex}
 \end{document}

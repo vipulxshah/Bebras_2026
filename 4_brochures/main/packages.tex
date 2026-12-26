@@ -1,19 +1,20 @@
 % input encoding as utf8
-%\usepackage[utf8]{inputenc}
+\usepackage[utf8]{inputenc}
+%\usepackage{inputenc}
 % better font encoding for the different languages
 %\usepackage[T1]{fontenc}
-% phonetic characters
 
+% phonetic characters
 %\usepackage{tipa}
 % special math characters
 \usepackage{amssymb}
 % aligned equations
 \usepackage{amsmath}
 % improve full justification
-\usepackage{microtype}
+%\usepackage{microtype}
+\usepackage[nopatch=footnote]{microtype}
 % avoid widows and orphans
 \usepackage[all]{nowidow}
-
 
 % avoid error messages like 131 in Adobe Reader for some compressed bitmap objects
 %\pdfminorversion=5
@@ -31,8 +32,53 @@
 \svgsetup{inkscapeversion=1,inkscapearea=page}
 % for creating a shadow box around a flag
 \usepackage{fancybox}
+% for rounded task ID boxes in the table of contents
+\usepackage{tcolorbox}
 % for those tasks where a picture needs to be put next to a text (instead of using tables)
 \usepackage{wrapfig}
+% for the "wrapfill" command, which clears the space below a wrapfigure
+\makeatletter
+\newdimen\BrochureWrapStart
+\newdimen\BrochureWrapBaseline
+\newdimen\BrochureWrapFillSkip
+\newcount\BrochureWrapStartLines
+\newcount\BrochureWrapStartPage
+\newif\ifBrochureWrapMeasurable
+\g@addto@macro\WF@startwrapping{%
+  \global\BrochureWrapMeasurablefalse
+  \ifinner\else
+    \global\BrochureWrapMeasurabletrue
+    \global\BrochureWrapStart=\dimexpr\pagetotal+\pagedepth\relax
+    \global\BrochureWrapBaseline=\baselineskip
+    \global\BrochureWrapStartLines=\c@WF@wrappedlines
+    \global\BrochureWrapStartPage=\c@page
+  \fi
+}
+\newcommand{\wrapfill}{\par\ifnum\value{WF@wrappedlines}>0
+  \BrochureWrapFillSkip=\baselineskip
+  \multiply\BrochureWrapFillSkip by \numexpr\c@WF@wrappedlines-1\relax
+  % The line counter does not account for paragraph and list spacing.
+  \ifBrochureWrapMeasurable
+    \ifinner\else
+      \ifnum\c@page=\BrochureWrapStartPage
+        \ifdim\pagetotal>\BrochureWrapStart
+          \@tempcnta=\numexpr\BrochureWrapStartLines-\c@WF@wrappedlines\relax
+          \ifnum\@tempcnta>0
+            \@tempdima=\dimexpr\pagetotal+\pagedepth-\BrochureWrapStart
+              -\BrochureWrapBaseline*\@tempcnta\relax
+            \ifdim\@tempdima>0pt
+              \advance\BrochureWrapFillSkip by -\@tempdima
+              \ifdim\BrochureWrapFillSkip<0pt \BrochureWrapFillSkip=0pt\fi
+            \fi
+          \fi
+        \fi
+      \fi
+    \fi
+  \fi
+  \WFclear
+  \vspace{\BrochureWrapFillSkip}%
+\fi}
+\makeatother
 % for including a background image for the title page
 \usepackage{wallpaper}
 % for the table in the back matter
@@ -47,6 +93,8 @@
 \setlist{nosep,before=\vspace{0.3\BrochureParSkip},after=\vspace{0.2\BrochureParSkip},itemsep=0.4ex}
 % similar list settings for top-level lists
 \setlist[1]{nosep,before=\vspace{-0.5\BrochureParSkip},itemsep=0.5ex}
+% tblr already modifies some vertical space
+\AtBeginEnvironment{tblr}{\setlist[1]{before=\vspace{0.3\BrochureParSkip}}}
 % for the three-column author list
 \usepackage{multicol}
 % for multi-row cells in tables
@@ -68,6 +116,7 @@
 % for much, much better tables
 \usepackage{tabularray}
 \UseTblrLibrary{booktabs}
+\UseTblrLibrary{varwidth}
 \SetTblrInner{rowsep=0.5pt}
 % for better vertical alignment in tables
 \usepackage[export]{adjustbox}
@@ -78,7 +127,8 @@
 % for the degree sign
 \usepackage{textcomp}
 % for quotes
-\usepackage[babel=true,maxlevel=3]{csquotes}
+%\usepackage[babel=true,maxlevel=3]{csquotes}
+\usepackage[autostyle=false, style=english, maxlevel=3]{csquotes}
 
 %\DeclareQuoteStyle{BrochureQuoteStyle-eng}{«}[» ]{»}{“}[»› ]{”}
 %\DeclareQuoteStyle{BrochureQuoteStyle-gu}{«}[» ]{»}{“}[»› ]{”}
@@ -130,7 +180,7 @@
 % don't let babel change the list style based on language
 \AtBeginDocument{\def\labelitemi{$\bullet$}}
 % add table of contents to table of contents
-\usepackage{tocbibind}
+%\usepackage{tocbibind}
 % to change margins, etc.
 \usepackage{changepage}
 % no extra space before and after adjustwidth
@@ -155,6 +205,15 @@
 \usepackage{qrcode}
 % for Korean characters
 \usepackage{CJKutf8}
+% own package to keep track of the authors and their tasks
+% Rupee symbol
 \usepackage{tfrupee}
+\usepackage{newunicodechar}
+\newunicodechar{₹}{\rupee}
 
 \usepackage{pdfpages}
+%
+\usepackage{main/taskauthors}
+% patch the new section commands to clear the space below a wrapfigure, if any
+\pretocmd{\subsection}{\wrapfill}{}{}
+\pretocmd{\section}{\wrapfill}{}{}

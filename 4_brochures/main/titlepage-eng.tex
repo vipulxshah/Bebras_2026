@@ -1,17 +1,18 @@
-  \ifthenelse{\boolean{tsf}}{%
+\ifthenelse{\boolean{tsf}}{%
   \ifthenelse{\boolean{age5to6}}{\newcommand{\BrochureAgegroup}{Grades 5-8}}{
   \ifthenelse{\boolean{age7to8}}{\newcommand{\BrochureAgegroup}{Grades 9-10}}{
   \ifthenelse{\boolean{age9to10}}{\newcommand{\BrochureAgegroup}{Grades 11-12}}}{}}
   }
   {
 \ifthenelse{\boolean{age3to4} \and \boolean{age5to6} \and \boolean{age7to8} \and \boolean{age9to10} \and \boolean{age11to13}}{\newcommand{\BrochureAgegroup}{All Tasks}}{
-  \ifthenelse{\boolean{age3to4}}{\newcommand{\BrochureAgegroup}{Grade 3/4}}{
-  \ifthenelse{\boolean{age5to6}}{\newcommand{\BrochureAgegroup}{Grade 5/6}}{
-  \ifthenelse{\boolean{age7to8}}{\newcommand{\BrochureAgegroup}{Grade 7/8}}{
-  \ifthenelse{\boolean{age9to10}}{\newcommand{\BrochureAgegroup}{Grade 9/10}}{
-  \ifthenelse{\boolean{age11to13}}{\newcommand{\BrochureAgegroup}{Grade 11/12}}{}}}}}}
+  \ifthenelse{\boolean{age3to4} \and \boolean{age5to6} \and \boolean{age7to8}}{\newcommand{\BrochureAgegroup}{Grades 3-8}}{
+    \ifthenelse{\boolean{age3to4}}{\newcommand{\BrochureAgegroup}{Grade 3/4}}{
+      \ifthenelse{\boolean{age5to6}}{\newcommand{\BrochureAgegroup}{Grade 5/6}}{
+        \ifthenelse{\boolean{age7to8}}{\newcommand{\BrochureAgegroup}{Grade 7/8}}{
+          \ifthenelse{\boolean{age9to10}}{\newcommand{\BrochureAgegroup}{Grade 9/10}}{
+            \ifthenelse{\boolean{age11to13}}{\newcommand{\BrochureAgegroup}{Grade 11/12}}{}}}}}}
   }
-
+  }
 %\ifthenelse{\boolean{solutions}}{\newcommand{\BrochureTitle}{Bebras India Computational Thinking Challenge \BrochureYear}}{\newcommand{\BrochureTitle}{Bebras India Tasks \BrochureYear}}
 
 \newcommand{\BrochureTitle}{Bebras India Computational Thinking Challenge \BrochureYear}

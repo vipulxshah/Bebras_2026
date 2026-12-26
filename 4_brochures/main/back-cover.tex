@@ -1,0 +1,34 @@
+%\newpage
+  % \thispagestyle{empty}
+  %\mbox{}
+
+  %\newpage
+  %\thispagestyle{empty}
+  
+  %\newpage
+ %\KOMAoptions{cleardoublepage=empty} % ensures any inserted blank page has no header/footer
+ %\cleardoubleevenemptypage
+ %\thispagestyle{empty}
+ %\null\newpage             % forces a blank odd page (the inside cover)
+ %\thispagestyle{empty}
+  \clearpage
+  \thispagestyle{empty}
+% At this exact point, \value{page} is the page you are currently ON:
+% - If content ended on an ODD page (e.g., 9), \clearpage moved to an EVEN page (10).
+% - If content ended on an EVEN page (e.g., 10), \clearpage moved to an ODD page (11).
+
+  \ifodd\value{page}
+  % You are on an ODD page (meaning content ended on an EVEN page).
+  % Make this odd page the blank inside cover, then move to the EVEN back cover:
+    \null\newpage
+  \else
+  % You are on an EVEN page (meaning content ended on an ODD page).
+  % Make this even page blank, then add an ODD blank inside cover, then move to EVEN back cover:
+    \null\newpage
+    \thispagestyle{empty}
+    \null\newpage
+  \fi
+
+  \thispagestyle{empty}
+% Back cover content here
+  \includepdf{graphics/Bebras India 2026 back.pdf}

@@ -1,0 +1,183 @@
+% taskauthors.sty -- collect task authors across \input files, print them once.
+% One command per author and per task:
+%   \BrochureAddTaskAuthor{name=..., key=..., email=..., country=CH}
+% Authors are identified by their (case-folded) key, which is also the sort
+% key. Emails and countries may be lists and accumulate across calls.
+% Requires a LaTeX kernel from 2021 or later (\CurrentFile, expl3).
+\ProvidesExplPackage{taskauthors}{2026/11/10}{0.4}{Collect and print the authors of tasks}
+
+% ---------------------------------------------------------------- storage
+\clist_new:N \g__taskauthors_all_clist          % author ids
+\clist_new:N \l__taskauthors_sorted_clist
+\clist_new:N \l__taskauthors_countries_clist
+\int_new:N   \g__taskauthors_count_int
+\prop_new:N  \g__taskauthors_ids_prop           % key -> id
+\prop_new:N  \g__taskauthors_names_prop         % name -> key
+
+\tl_new:N  \l__taskauthors_name_tl
+\tl_new:N  \l__taskauthors_key_tl
+\str_new:N \l__taskauthors_key_str
+\clist_new:N \l__taskauthors_email_clist
+\clist_new:N \l__taskauthors_country_clist
+\tl_new:N  \l__taskauthors_id_tl
+\tl_new:N  \l__taskauthors_task_tl
+\tl_new:N  \l__taskauthors_dir_tl
+\tl_new:N  \l__taskauthors_ext_tl
+\str_new:N \l__taskauthors_tmpa_str
+\str_new:N \l__taskauthors_tmpb_str
+
+\keys_define:nn { taskauthors }
+  {
+    name    .tl_set:N    = \l__taskauthors_name_tl,
+    key     .tl_set:N    = \l__taskauthors_key_tl,
+    email   .clist_set:N = \l__taskauthors_email_clist,
+    country .clist_set:N = \l__taskauthors_country_clist,
+  }
+
+% ---------------------------------------------------------------- messages
+\msg_new:nnn { taskauthors } { mismatch }
+  { Author~with~key~'#1'~is~given~twice~with~a~different~name:~'#2'~vs~'#3'. }
+\msg_new:nnn { taskauthors } { name-clash }
+  { Author~'#1'~appears~with~two~different~keys:~'#2'~and~'#3'. }
+\msg_new:nnn { taskauthors } { missing }
+  { \string\BrochureAddTaskAuthor:~the~field~'#1'~is~required. }
+
+\cs_generate_variant:Nn \msg_error:nnnnn { nnVVV }
+
+% ---------------------------------------------------------------- helpers
+\cs_new_protected:Npn \__taskauthors_require:nN #1#2
+  { \tl_if_empty:NT #2 { \msg_error:nnn { taskauthors } { missing } { #1 } } }
+
+% the name of the known author must match the name just given
+\cs_new_protected:Npn \__taskauthors_check_name:
+  {
+    \tl_if_eq:cNF { g__taskauthors_ \l__taskauthors_id_tl _name_tl } \l__taskauthors_name_tl
+      {
+        \str_set:Nx \l__taskauthors_tmpa_str
+          { \tl_to_str:c { g__taskauthors_ \l__taskauthors_id_tl _name_tl } }
+        \str_set:Nx \l__taskauthors_tmpb_str { \tl_to_str:N \l__taskauthors_name_tl }
+        \msg_error:nnVVV { taskauthors } { mismatch }
+          \l__taskauthors_key_str \l__taskauthors_tmpa_str \l__taskauthors_tmpb_str
+      }
+  }
+
+\cs_new_protected:Npn \__taskauthors_create:
+  {
+    % ids are numbers so that keys need not be valid in control sequence names
+    \int_gincr:N \g__taskauthors_count_int
+    \tl_set:Nx \l__taskauthors_id_tl { \int_use:N \g__taskauthors_count_int }
+    \tl_new:c  { g__taskauthors_ \l__taskauthors_id_tl _name_tl }
+    \str_new:c { g__taskauthors_ \l__taskauthors_id_tl _key_str }
+    \clist_new:c { g__taskauthors_ \l__taskauthors_id_tl _emails_clist }
+    \clist_new:c { g__taskauthors_ \l__taskauthors_id_tl _countries_clist }
+    \clist_new:c { g__taskauthors_ \l__taskauthors_id_tl _tasks_clist }
+    \tl_gset_eq:cN { g__taskauthors_ \l__taskauthors_id_tl _name_tl } \l__taskauthors_name_tl
+    \str_gset_eq:cN { g__taskauthors_ \l__taskauthors_id_tl _key_str } \l__taskauthors_key_str
+    \prop_gput:NVV \g__taskauthors_ids_prop \l__taskauthors_key_str \l__taskauthors_id_tl
+    \prop_gput:NVV \g__taskauthors_names_prop \l__taskauthors_name_tl \l__taskauthors_key_str
+    \clist_gput_right:NV \g__taskauthors_all_clist \l__taskauthors_id_tl
+  }
+
+% ---------------------------------------------------------------- the command
+\NewDocumentCommand { \BrochureAddTaskAuthor } { m }
+  {
+    \tl_clear:N   \l__taskauthors_name_tl
+    \tl_clear:N   \l__taskauthors_key_tl
+    \clist_clear:N \l__taskauthors_email_clist
+    \clist_clear:N \l__taskauthors_country_clist
+    \keys_set:nn { taskauthors } { #1 }
+    \__taskauthors_require:nN { name } \l__taskauthors_name_tl
+    \__taskauthors_require:nN { key } \l__taskauthors_key_tl
+    \clist_if_empty:NT \l__taskauthors_email_clist
+      { \msg_error:nnn { taskauthors } { missing } { email } }
+    \tl_if_empty:NF \l__taskauthors_key_tl
+      {
+        % identity = case-folded key
+        \str_set:Nx \l__taskauthors_key_str
+          { \exp_args:NV \str_fold_case:n \l__taskauthors_key_tl }
+        \prop_get:NVNTF \g__taskauthors_ids_prop \l__taskauthors_key_str \l__taskauthors_id_tl
+          {
+            % known key: the name must be the same
+            \__taskauthors_check_name:
+          }
+          {
+            % new key: the same name must not already belong to another key
+            \prop_get:NVNTF \g__taskauthors_names_prop \l__taskauthors_name_tl
+              \l__taskauthors_tmpa_str
+              {
+                \str_set:Nx \l__taskauthors_tmpb_str { \tl_to_str:N \l__taskauthors_name_tl }
+                \msg_error:nnVVV { taskauthors } { name-clash }
+                  \l__taskauthors_tmpb_str \l__taskauthors_tmpa_str \l__taskauthors_key_str
+              }
+              { \__taskauthors_create: }
+          }
+        \cs_if_exist:cT { g__taskauthors_ \l__taskauthors_id_tl _name_tl }
+          {
+            % emails accumulate without duplicates
+            \clist_map_inline:Nn \l__taskauthors_email_clist
+              {
+                \clist_if_in:cnF { g__taskauthors_ \l__taskauthors_id_tl _emails_clist } { ##1 }
+                  {
+                    \clist_gput_right:cn
+                      { g__taskauthors_ \l__taskauthors_id_tl _emails_clist } { ##1 }
+                  }
+              }
+            % countries accumulate without duplicates
+            \clist_map_inline:Nn \l__taskauthors_country_clist
+              {
+                \clist_if_in:cnF { g__taskauthors_ \l__taskauthors_id_tl _countries_clist } { ##1 }
+                  {
+                    \clist_gput_right:cn
+                      { g__taskauthors_ \l__taskauthors_id_tl _countries_clist } { ##1 }
+                  }
+              }
+            % the current file is a task of this author
+            \exp_args:NV \file_parse_full_name:nNNN \CurrentFile
+              \l__taskauthors_dir_tl \l__taskauthors_task_tl \l__taskauthors_ext_tl
+            \clist_if_in:cVF { g__taskauthors_ \l__taskauthors_id_tl _tasks_clist }
+              \l__taskauthors_task_tl
+              {
+                \clist_gput_right:cV { g__taskauthors_ \l__taskauthors_id_tl _tasks_clist }
+                  \l__taskauthors_task_tl
+              }
+          }
+      }
+  }
+
+% ---------------------------------------------------------------- printing
+\cs_new_protected:Npn \__taskauthors_print_flags:n #1
+  {
+    \clist_if_empty:cF { g__taskauthors_ #1 _countries_clist }
+      {
+        \clist_set_eq:Nc \l__taskauthors_countries_clist
+          { g__taskauthors_ #1 _countries_clist }
+        \clist_sort:Nn \l__taskauthors_countries_clist
+          {
+            \str_compare:eNeTF { ##1 } > { ##2 }
+              { \sort_return_swapped: }
+              { \sort_return_same: }
+          }
+        \clist_map_inline:Nn \l__taskauthors_countries_clist
+          { \BrochureFlag{##1}{}~ }
+      }
+  }
+
+\NewDocumentCommand { \printauthors } { }
+  {
+    \clist_set_eq:NN \l__taskauthors_sorted_clist \g__taskauthors_all_clist
+    \clist_sort:Nn \l__taskauthors_sorted_clist
+      {
+        \str_compare:eNeTF
+          { \str_use:c { g__taskauthors_ ##1 _key_str } } >
+          { \str_use:c { g__taskauthors_ ##2 _key_str } }
+          { \sort_return_swapped: }
+          { \sort_return_same: }
+      }
+      \clist_map_inline:Nn \l__taskauthors_sorted_clist
+        {
+            \par
+            \__taskauthors_print_flags:n { ##1 }
+            \tl_use:c { g__taskauthors_ ##1 _name_tl }
+        }
+  }
+\endinput

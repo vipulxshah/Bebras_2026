@@ -6,18 +6,26 @@
 
 \usepackage{fontspec}
 
+\directlua{
+  luaotfload.add_fallback("latinfallback", {
+    "lmroman10-regular.otf:mode=harf;"
+  })
+}
+
 \usepackage{babel} 
 \babelprovide[main, import]{tamil} 
-\babelprovide[import]{english}
-
-%\babelprovide[mapdigits]{tamil}
+\babelprovide[import, onchar=ids fonts]{english}
 
 % Set the main language to Odia
-\setmainfont{Nirmala UI}
+%\setmainfont{Nirmala UI}
 
-\babelfont{rm}[Renderer=HarfBuzz]{Nirmala UI}
-\babelfont{sf}[Renderer=HarfBuzz]{Nirmala UI}
-\babelfont{tt}[Renderer=HarfBuzz]{Nirmala UI}
+%\babelfont{rm}[Renderer=HarfBuzz]{Nirmala UI}
+%\babelfont{sf}[Renderer=HarfBuzz]{Nirmala UI}
+%\babelfont{tt}[Renderer=HarfBuzz]{Nirmala UI}
+
+\babelfont{rm}[Renderer=HarfBuzz, RawFeature={fallback=latinfallback}]{Nirmala UI}
+\babelfont{sf}[Renderer=HarfBuzz, RawFeature={fallback=latinfallback}]{Nirmala UI}
+\babelfont{tt}[Renderer=HarfBuzz, RawFeature={fallback=latinfallback}]{Nirmala UI}
 
 \input{main/header.tex}
 
@@ -31,7 +39,9 @@
 % set whether with or without solutions
 \newboolean{solutions}\setboolean{solutions}{false}
 
+\newboolean{tsf} \setboolean{tsf}{false}
 \newboolean{ssi}\setboolean{ssi}{false}
 
+\DeclareMicrotypeAlias{Nirmala UI}{TU-empty}
 % the document itself
 \input{main/main.tex}

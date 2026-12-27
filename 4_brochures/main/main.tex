@@ -106,6 +106,8 @@
   % the appendix has no cleardoublepage (aka no empty pages inserted)
   \begingroup
     \let\cleardoublepage\clearpage
+
+      \printanswers
   
     %\begin{otherlanguage}{english}
     %\input{main/authors}
@@ -120,5 +122,6 @@
     \input{main/partners-eng.tex}
     %\input{main/sponsors\BrochureLanguagePostfix.tex}
   \endgroup
+
   \input{main/back-cover.tex}
 \end{document}

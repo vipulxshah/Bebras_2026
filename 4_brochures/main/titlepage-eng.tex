@@ -19,10 +19,13 @@
 
 \hypersetup{pdftitle={\BrochureTitle -- \BrochureAgegroup}, pdfauthor={Bebras India}}
 
+\includepdf[pagecommand={%
+  \thispagestyle{empty}%
+  \vspace*{\fill}% Pushes text down to the bottom
+  \noindent\hfill{\Huge Edition:~\MakeTitlecase{\languagename}\hspace*{2em}}%
+  \vspace*{0.5cm}% Distance from the bottom margin (adjust as needed)
+}]{graphics/Bebras India 2026 cover-2.pdf}
 
-\includepdf{graphics/Bebras India 2026 cover-2.pdf}
-
-%\Huge\bfseries \BrochureTitle
 
 \newpage
 \thispagestyle{empty}

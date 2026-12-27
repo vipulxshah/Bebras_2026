@@ -17,14 +17,58 @@
 %\setquotestyle{BrochureQuoteStyle\BrochureLanguagePostfix}
 
 
+\newcounter{answercount}
+% Empty list to collect all answers in order
+\newcommand{\savedanswers}{}
+
+% Print the Answers chapter at the end
+\newcommand{\printanswers}{%
+  \newchapter{Answers}%
+  \begingroup
+    \usekomafont{chapterentry}% Matches the exact sans-serif bold font of the TOC
+    \setlength{\parskip}{1.5pt}% Tight vertical spacing so all 34 tasks fit on 1 page
+    \savedanswers
+  \endgroup
+  %\savedanswers
+}
+
 % input a task file
-\newcommand{\BrochureTask}[2]{
+%\newcommand{\BrochureTask}[2]{
+%  \typeout{}\typeout{}\typeout{===== Including task #1 - #2 =====}\typeout{}%
+%  \renewcommand{\taskID}{#1}%
+%  \renewcommand{\taskGraphicsFolder}{../3_india_contest/1_tasks/#1_#2}%
+%  \renewcommand{\taskBrochureFile}{../3_india_contest/1_tasks/#1_#2/derived/#1\BrochureLanguagePostfix_brochure}%
+%  \input{\taskBrochureFile}%
+%}
+
+% Updated \BrochureTask taking 3 arguments: {TaskID}{Task_Name}{Answer}
+\newcommand{\BrochureTask}[3]{%
   \typeout{}\typeout{}\typeout{===== Including task #1 - #2 =====}\typeout{}%
   \renewcommand{\taskID}{#1}%
   \renewcommand{\taskGraphicsFolder}{../3_india_contest/1_tasks/#1_#2}%
   \renewcommand{\taskBrochureFile}{../3_india_contest/1_tasks/#1_#2/derived/#1\BrochureLanguagePostfix_brochure}%
   \input{\taskBrochureFile}%
+  %
+  % 1. Increment a unique counter for this task
+  \stepcounter{answercount}%
+  % 2. Safely snapshot the exact \taskTitle and chapter number without expanding them
+  \csletcs{savedtitle@\theanswercount}{taskTitle}%
+  \csedef{savedchap@\theanswercount}{\thechapter}%
+  % 3. Append a safe reference to \savedanswers using \gappto (no premature expansion!)
+  \begingroup
+    \edef\temp{%
+      \noexpand\gappto\noexpand\savedanswers{%
+        \noexpand\noindent
+        \noexpand\makebox[2.2em][l]{\csuse{savedchap@\theanswercount}.}%
+        \noexpand\csuse{savedtitle@\theanswercount}%
+        \noexpand\dotfill
+        \noexpand\makebox[1.5em][r]{#3}\noexpand\par      
+      }%
+    }%
+    \temp
+  \endgroup
 }
+
 
 \newcommand{\BrochureStartProgrammingTasks}{
   \BrochureSetHeadersForNonTasks{}%

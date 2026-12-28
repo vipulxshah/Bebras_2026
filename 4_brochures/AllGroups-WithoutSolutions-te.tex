@@ -1,4 +1,5 @@
-\documentclass[paper=a4,11pt,twoside,open=any]{scrbook}
+%\documentclass[paper=a4,11pt,twoside,open=any]{scrbook}
+\documentclass[a4paper,11pt,twoside,open=any, headheight=32pt]{scrbook}
 % Place \setuptoc in the preamble before the document begins
 \setuptoc{toc}{totoc}
 
@@ -25,9 +26,10 @@
 %\babelfont{sf}[Renderer=HarfBuzz]{Nirmala UI}
 %\babelfont{tt}[Renderer=HarfBuzz]{Nirmala UI}
 
-\babelfont{rm}[Renderer=HarfBuzz, RawFeature={fallback=latinfallback}]{Nirmala UI}
-\babelfont{sf}[Renderer=HarfBuzz, RawFeature={fallback=latinfallback}]{Nirmala UI}
-\babelfont{tt}[Renderer=HarfBuzz, RawFeature={fallback=latinfallback}]{Nirmala UI}
+\babelfont{rm}[Renderer=HarfBuzz, RawFeature={fallback=latinfallback}, Scale=0.88]{Nirmala UI}
+\babelfont{sf}[Renderer=HarfBuzz, RawFeature={fallback=latinfallback}, Scale=0.88]{Nirmala UI}
+\babelfont{tt}[Renderer=HarfBuzz, RawFeature={fallback=latinfallback}, Scale=0.88]{Nirmala UI}
+
 
 \input{main/header.tex}
 
